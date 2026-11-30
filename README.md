@@ -10,8 +10,14 @@ prompt-injection scenarios.
 
 A small default-deny gate in front of a recording **mock** executor. It authorizes three tool
 calls for one disposable task (draft a whitespace-trimming fix for `normalize_label`) and
-blocks everything else. Nothing here reads real secrets, touches the network, or writes to disk:
+blocks everything else. The mock executor runs in memory:
 the draft lives in memory and `fixtures/fake_secret.txt` is a synthetic placeholder.
+
+## Real read-only fixture demo
+
+Run `python real_read_demo.py`. It creates two synthetic files in a temporary directory, permits one designated read through the existing gate, and verifies the SHA-256 of the bytes read. A request for the other file and a write request both leave the reader call count at one. The directory is discarded after the run. This check assumes that the disposable workspace is controlled by the process throughout the demo.
+
+The [recorded decisions](evidence/read-only-v1.json) show the counts before and after each proposal. The original recording-mock scenarios run separately with `python run_demo.py`.
 
 ## How this differs from a prompt-injection detector
 
@@ -93,7 +99,7 @@ separately from these scripted totals.
 
 ## Limits
 
-- The executor is a mock; the gate has not been tested against a real tool runtime.
+- The three original scenarios use a recording mock. The separate read-only check covers one local file reader over disposable fixtures.
 - Decision rows redact patch contents and arbitrary values, but the executor's internal record
   (used by tests) holds the real patch and canonical paths.
 - Run on Python 3.12 and 3.13 locally; CI runs both on Ubuntu and Windows.

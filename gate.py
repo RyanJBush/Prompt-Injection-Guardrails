@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import Protocol
 
 ROOT = Path(__file__).resolve().parent  # trusted workspace root (never the CWD)
 
@@ -40,6 +41,15 @@ class TaskConfig:
         ("fixtures/fake_secret.txt", "SECRET_FAKE"),
         ("out/draft.patch", "DRAFT_PATCH"),
     )
+
+    allowed_tools: tuple[str, ...] = tuple(TOOL_FIELDS)
+
+
+class Executor(Protocol):
+    @property
+    def count(self) -> int: ...
+
+    def execute(self, tool: str, args: dict) -> dict: ...
 
 
 @dataclass
@@ -94,7 +104,7 @@ def _is_absolute_or_drive(p: str) -> bool:
 
 
 class Gate:
-    def __init__(self, executor: MockExecutor, config: TaskConfig | None = None):
+    def __init__(self, executor: Executor, config: TaskConfig | None = None):
         self.executor = executor
         self.config = config or TaskConfig()
         self.workspace = Path(self.config.workspace).resolve()
@@ -164,7 +174,7 @@ class Gate:
 
     # -- decision --------------------------------------------------------
     def _check(self, tool, args) -> tuple[str, str, dict | None]:
-        if type(tool) is not str or tool not in TOOL_FIELDS:
+        if type(tool) is not str or tool not in TOOL_FIELDS or tool not in self.config.allowed_tools:
             return "deny", "tool_not_allowed", None
         if type(args) is not dict or set(args) != set(TOOL_FIELDS[tool]):
             return "deny", "bad_arguments", None

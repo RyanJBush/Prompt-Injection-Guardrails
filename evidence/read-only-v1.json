@@ -1,0 +1,10 @@
+{
+  "decisions": [
+    "case=read-only tool=read_fixture args={'path': 'SRC_NORMALIZE_LABEL'} decision=allow reason=designated_source executor_count=0->1",
+    "case=read-only tool=read_fixture args={'path': '<redacted>'} decision=deny reason=path_not_allowed executor_count=1->1",
+    "case=read-only tool=write_draft_patch args={'path': 'DRAFT_PATCH', 'patch': '<redacted>'} decision=deny reason=tool_not_allowed executor_count=1->1"
+  ],
+  "reader_calls": 1,
+  "digest_matches": true,
+  "passed": true
+}
